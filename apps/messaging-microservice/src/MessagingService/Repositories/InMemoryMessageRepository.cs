@@ -21,6 +21,19 @@ public class InMemoryMessageRepository : IMessageRepository
         return Task.FromResult(messages);
     }
 
+    /// <summary>
+    /// Find all messages by a specific author (including soft-deleted ones).
+    /// The ban saga needs to see all messages, even already-deleted ones,
+    /// so it can track which ones it soft-deleted during compensation.
+    /// </summary>
+    public Task<List<Message>> GetByAuthorIdAsync(Guid authorId)
+    {
+        var messages = _messages
+            .Where(m => m.AuthorId == authorId)
+            .ToList();
+        return Task.FromResult(messages);
+    }
+
     public Task AddAsync(Message message)
     {
         _messages.Add(message);
