@@ -6,7 +6,14 @@
       "UpstreamPathTemplate": "/messages/{id}",
       "DownstreamPathTemplate": "/api/messages/{id}",
       "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKeys": ["Bearer"],
+        "AllowedScopes": []
+      },
+      "AddHeadersToRequest": {
+        "X-UserId": "Claims[sub] > value"
+      }
     },
     {
       "Key": "messaging-get-by-channel",
@@ -14,7 +21,14 @@
       "UpstreamPathTemplate": "/messages/channel/{channelId}",
       "DownstreamPathTemplate": "/api/messages/channel/{channelId}",
       "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKeys": ["Bearer"],
+        "AllowedScopes": []
+      },
+      "AddHeadersToRequest": {
+        "X-UserId": "Claims[sub] > value"
+      }
     },
     {
       "Key": "messaging-create",
@@ -22,7 +36,17 @@
       "UpstreamPathTemplate": "/messages",
       "DownstreamPathTemplate": "/api/messages",
       "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKeys": ["Bearer"],
+        "AllowedScopes": []
+      },
+      "RouteClaimsRequirement": {
+        "role": "member"
+      },
+      "AddHeadersToRequest": {
+        "X-UserId": "Claims[sub] > value"
+      }
     },
     {
       "Key": "messaging-update",
@@ -30,7 +54,17 @@
       "UpstreamPathTemplate": "/messages/{id}",
       "DownstreamPathTemplate": "/api/messages/{id}",
       "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKeys": ["Bearer"],
+        "AllowedScopes": []
+      },
+      "RouteClaimsRequirement": {
+        "role": "member"
+      },
+      "AddHeadersToRequest": {
+        "X-UserId": "Claims[sub] > value"
+      }
     },
     {
       "Key": "messaging-delete",
@@ -38,7 +72,17 @@
       "UpstreamPathTemplate": "/messages/{id}",
       "DownstreamPathTemplate": "/api/messages/{id}",
       "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKeys": ["Bearer"],
+        "AllowedScopes": []
+      },
+      "RouteClaimsRequirement": {
+        "role": "member"
+      },
+      "AddHeadersToRequest": {
+        "X-UserId": "Claims[sub] > value"
+      }
     }
   ]
 }
