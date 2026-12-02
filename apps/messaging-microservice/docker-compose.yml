@@ -26,13 +26,41 @@ services:
       rabbitmq:
         # Only start our app AFTER the RabbitMQ health check passes
         condition: service_healthy
+      fluentd:
+        condition: service_started
     ports:
       # Maps port 8080 inside the container to port 5280 on our machine
       - "5280:8080"
     environment:
       # Tell our app where to find RabbitMQ.
       # Inside Docker, services talk to each other by their service name
-      # ("rabbitmq"), not "localhost" — because each container has its own network.
+      # ("rabbitmq"), not "localhost" - because each container has its own network.
       - RABBITMQ_HOST=rabbitmq
       # Enable Swagger UI
       - ASPNETCORE_ENVIRONMENT=Development
+    logging:
+      # Use json-file driver so Docker writes logs to a file
+      # that Fluentd can read. This is the default driver, but
+      # we set it explicitly to be clear about the sidecar setup.
+      driver: "json-file"
+
+  # SIDECAR: Fluentd log collector
+  # This container runs alongside the messaging service and collects
+  # its logs. Instead of the messaging service worrying about WHERE
+  # to send logs (Elasticsearch, Splunk, etc.), it just writes to
+  # stdout like normal. The sidecar handles shipping logs to the
+  # central system - this decouples logging from business logic.
+  fluentd:
+    image: fluent/fluentd:latest
+    container_name: fluentd
+    ports:
+      - "24224:24224"
+      - "24224:24224/udp"
+    volumes:
+      # Mount our Fluentd config file
+      - ./fluentd/fluent.conf:/fluentd/etc/fluent.conf
+      # Mount Docker's container log directory (read-only)
+      # so Fluentd can tail the log files from other containers
+      - /var/lib/docker/containers:/fluentd/log/containers:ro
+    environment:
+      - FLUENTD_CONF=fluent.conf
