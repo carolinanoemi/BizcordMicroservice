@@ -1,0 +1,44 @@
+{
+  "Routes": [
+    {
+      "Key": "messaging-get-by-id",
+      "UpstreamHttpMethod": ["Get"],
+      "UpstreamPathTemplate": "/messages/{id}",
+      "DownstreamPathTemplate": "/api/messages/{id}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+    },
+    {
+      "Key": "messaging-get-by-channel",
+      "UpstreamHttpMethod": ["Get"],
+      "UpstreamPathTemplate": "/messages/channel/{channelId}",
+      "DownstreamPathTemplate": "/api/messages/channel/{channelId}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+    },
+    {
+      "Key": "messaging-create",
+      "UpstreamHttpMethod": ["Post"],
+      "UpstreamPathTemplate": "/messages",
+      "DownstreamPathTemplate": "/api/messages",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+    },
+    {
+      "Key": "messaging-update",
+      "UpstreamHttpMethod": ["Put"],
+      "UpstreamPathTemplate": "/messages/{id}",
+      "DownstreamPathTemplate": "/api/messages/{id}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+    },
+    {
+      "Key": "messaging-delete",
+      "UpstreamHttpMethod": ["Delete"],
+      "UpstreamPathTemplate": "/messages/{id}",
+      "DownstreamPathTemplate": "/api/messages/{id}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "host.docker.internal", "Port": 5280 }]
+    }
+  ]
+}
