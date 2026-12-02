@@ -1,3 +1,4 @@
+using MessagingService.Infrastructure;
 using MessagingService.Messaging;
 using MessagingService.Repositories;
 using MessagingService.Services;
@@ -11,15 +12,26 @@ builder.Services.AddSingleton<IMessageRepository, InMemoryMessageRepository>();
 // When a class asks for IMessageService, give it our MessageService
 builder.Services.AddScoped<IMessageService, MessageService>();
 
-// Read the RabbitMQ host from the RABBITMQ_HOST environment variable.
-// In Docker, this is set to "rabbitmq" (the service name in docker-compose).
-// When running locally with "dotnet run", the variable isn't set,
-// so it falls back to "localhost" (your own machine).
-var rabbitHost = Environment.GetEnvironmentVariable("RABBITMQ_HOST") ?? "localhost";
+// --- Vault integration ---
+// Try to load the RabbitMQ connection string from HashiCorp Vault.
+// If Vault is not available (not running, token not set, sealed),
+// fall back to the RABBITMQ_HOST environment variable.
+// This way the microservice works both with and without Vault.
+var vaultService = new VaultService(
+    LoggerFactory.Create(b => b.AddConsole()).CreateLogger<VaultService>());
 
-// Register our RabbitMQ message client (from the message client task).
-// Uses the host we just read   either "rabbitmq" (Docker) or "localhost" (local).
-builder.Services.AddMessageClient($"host={rabbitHost}");
+var rabbitConnection = await vaultService.GetSecretAsync("messaging", "RabbitMqConnection");
+
+if (rabbitConnection == null)
+{
+    // Vault not available - fall back to environment variable
+    var rabbitHost = Environment.GetEnvironmentVariable("RABBITMQ_HOST") ?? "localhost";
+    rabbitConnection = $"host={rabbitHost}";
+}
+
+// Register our RabbitMQ message client with the connection string
+// (either from Vault or from the environment variable fallback)
+builder.Services.AddMessageClient(rabbitConnection);
 
 // Register controllers (tells .NET to look for classes with [ApiController])
 builder.Services.AddControllers();
