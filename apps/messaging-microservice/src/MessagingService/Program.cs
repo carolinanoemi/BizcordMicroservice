@@ -40,6 +40,19 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// --- GraphQL presentation layer (HotChocolate) ---
+// This adds a second way to access our messaging data.
+// REST API is still at /api/messages (for other microservices).
+// GraphQL is at /graphql (for frontend clients / BFF pattern).
+//
+// HotChocolate automatically finds our [QueryType] and [MutationType]
+// classes (MessageQuery and MessageMutation) and registers them.
+// The frontend can query exactly the fields it needs - no over-fetching.
+builder.Services
+    .AddGraphQLServer()
+    .AddQueryType()
+    .AddMutationType();
+
 var app = builder.Build();
 
 // In development, enable Swagger UI at /swagger so we can test our endpoints visually
@@ -53,6 +66,11 @@ app.UseHttpsRedirection();
 
 // Map controller routes (connects the [Route] attributes to actual URLs)
 app.MapControllers();
+
+// Map GraphQL endpoint at /graphql
+// HotChocolate also provides a visual playground at /graphql
+// (like Swagger, but for GraphQL) where you can test queries
+app.MapGraphQL();
 
 app.Run();
 
